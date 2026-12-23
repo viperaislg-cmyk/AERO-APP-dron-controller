@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
@@ -12,24 +13,29 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1. Download repository source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # 2. Setup Node.js
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
+      # 3. Install project dependencies
       - name: Install dependencies
         run: npm install
 
+      # 4. Build React application
       - name: Build web application
         run: npm run build
 
+      # 5. Add Android platform
       - name: Add Android platform
         run: npx cap add android
 
+      # 6. Allow local ESP32 WebSocket traffic
       - name: Allow local ESP32 WebSocket traffic
         run: |
           python3 - <<'PYCODE'
@@ -48,21 +54,25 @@ jobs:
           manifest.write_text(content)
           PYCODE
 
+      # 7. Sync Capacitor Android
       - name: Sync Capacitor Android
         run: npx cap sync android
 
+      # 8. Setup Java
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
+      # 9. Build Android APK
       - name: Build Android APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      # 10. Upload APK
       - name: Upload AERO APK
         uses: actions/upload-artifact@v4
         with:
